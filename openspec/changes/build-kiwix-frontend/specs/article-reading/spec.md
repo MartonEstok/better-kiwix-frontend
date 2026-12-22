@@ -34,3 +34,7 @@ The app SHALL offer a random article action for the selected scope.
 
 ### Requirement: Missing article
 The app SHALL show a not-found state with search suggestions when an article path does not exist.
+
+#### Scenario: Unknown path
+- **WHEN** the reader opens an article path that does not exist
+- **THEN** a not-found page with a search box is shown
