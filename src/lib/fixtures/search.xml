@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+     xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/"
+     xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Search: enigma</title>
+    <link>/search?pattern=enigma&amp;content=test_wiki&amp;format=xml&amp;start=1&amp;pageLength=25</link>
+    <description>Search result for enigma</description>
+    <opensearch:totalResults>2</opensearch:totalResults>
+    <opensearch:startIndex>1</opensearch:startIndex>
+    <opensearch:itemsPerPage>25</opensearch:itemsPerPage>
+    <atom:link rel="search" type="application/opensearchdescription+xml" href="/search/searchdescription.xml"/>
+    <opensearch:Query role="request"
+      searchTerms="enigma"
+      startIndex="1"
+      count="25"
+    />
+    <item>
+      <title>Enigma machine</title>
+      <link>/content/test_wiki/enigma-machine</link>
+        <description><b>Enigma</b> machine Cipher device used in the Second World War Operation <b>Enigma</b> used rotors that changed the substitution alphabet with every key press. Breaking it required huge effort at Bletchley Park, led in part by Alan Turing....</description>
+        <book>
+          <title>Test Wikipedia</title>
+        </book>
+        <wordCount>37</wordCount>
+    </item>
+    <item>
+      <title>Alan Turing</title>
+      <link>/content/test_wiki/alan-turing</link>
+        <description>...origin of what is now called the Turing test, a recurring topic in artificial intelligence. Codebreaking During the Second World War he worked at Bletchley Park on breaking the German <b>Enigma</b> machine. His design of the Bombe electromechanical device sped up the decoding of naval signals and is credited with shortening the war. Legacy The Turing Award, often called the Nobel Prize of computing, is named after him. In 2013 he received a royal pardon, and he appears on the Bank of England £50 note....</description>
+        <book>
+          <title>Test Wikipedia</title>
+        </book>
+        <wordCount>218</wordCount>
+    </item>
+  </channel>
+</rss>

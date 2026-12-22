@@ -1,0 +1,12 @@
+# Example. On the NAS this is created through the guarded Docker connector.
+services:
+  kiwix-ui:
+    build: .
+    container_name: kiwix-ui
+    restart: unless-stopped
+    ports:
+      - "8091:8080"
+    environment:
+      KIWIX_URL: http://host.docker.internal:8090
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

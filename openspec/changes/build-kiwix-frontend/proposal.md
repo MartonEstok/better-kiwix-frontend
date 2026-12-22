@@ -20,6 +20,7 @@ The built-in kiwix-serve web page is hard to use: the home page only filters boo
 - `search`: typeahead suggestions and full-text results.
 - `article-reading`: rendering an article, navigating links, table of contents, random article.
 - `reader-personalization`: theme, text size, recent reads and bookmarks kept on the device.
+- `dictionary-lookup`: search across all books and tap-to-define from dictionary books.
 - `deployment`: packaging, proxying to kiwix-serve, network exposure and responsive/installable behaviour.
 
 ### Modified Capabilities
