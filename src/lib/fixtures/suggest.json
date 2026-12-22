@@ -1,0 +1,20 @@
+[
+  {
+    "value" : "Alan Turing",
+    "label" : "Alan &lt;b&gt;Turing&lt;/b&gt;",
+    "kind" : "path"
+      , "path" : "alan-turing"
+  },
+  {
+    "value" : "Turing machine",
+    "label" : "&lt;b&gt;Turing&lt;/b&gt; machine",
+    "kind" : "path"
+      , "path" : "turing-machine"
+  },
+  {
+    "value" : "tur ",
+    "label" : "containing &apos;tur&apos;...",
+    "kind" : "pattern"
+    
+  }
+]

@@ -1,0 +1,205 @@
+<script lang="ts">
+  import { tick, untrack } from 'svelte';
+  import { contentUrl, parseContentUrl, randomArticle } from '../lib/api';
+  import { go, readHref, link } from '../lib/router.svelte';
+  import { READER_CSS } from '../lib/reader-style';
+  import { addRecent, bookmarks, isBookmarked, toggleBookmark, settings, library, toast, bookTitle, isDark } from '../lib/store.svelte';
+
+  let { book, path, tocOpen = $bindable(false) }: { book: string; path: string; tocOpen?: boolean } = $props();
+
+  interface Heading { id: string; text: string; level: number }
+  let frame = $state<HTMLIFrameElement>();
+  let status = $state<'checking' | 'loading' | 'ready' | 'missing' | 'error'>('checking');
+  let toc = $state<Heading[]>([]);
+  let active = $state('');
+  let title = $state('');
+  let wide = $state(true);
+  let sheet = $state(false);
+
+  const articlePath = $derived(path.split('#')[0]);
+  const hash = $derived(path.includes('#') ? path.split('#')[1] : '');
+  const saved = $derived(bookmarks.list && isBookmarked(book, path));
+  let src = $state('');
+
+  // Check the article exists before showing it, so a bad link gets a proper page.
+  $effect(() => {
+    const url = contentUrl(book, articlePath);
+    status = 'checking';
+    toc = [];
+    active = '';
+    const ctl = new AbortController();
+    fetch(url, { method: 'HEAD', signal: ctl.signal })
+      .then((r) => {
+        if (r.status === 404) status = 'missing';
+        else if (!r.ok) status = 'error';
+        else { status = 'loading'; src = url; }
+      })
+      .catch((e) => { if (e.name !== 'AbortError') status = 'error'; });
+    return () => ctl.abort();
+  });
+
+  function style() {
+    const doc = frame?.contentDocument;
+    if (!doc) return;
+    const cs = getComputedStyle(document.documentElement);
+    const v = (n: string) => cs.getPropertyValue(n).trim();
+    const root = doc.documentElement;
+    const map: Record<string, string> = {
+      '--kr-bg': v('--bg'), '--kr-surface': v('--surface'), '--kr-text': v('--text'), '--kr-muted': v('--muted'),
+      '--kr-line': v('--line'), '--kr-accent': v('--accent'), '--kr-serif': v('--serif'), '--kr-size': settings.size + 'px',
+    };
+    for (const [k, val] of Object.entries(map)) root.style.setProperty(k, val);
+    root.classList.toggle('kr-dark', isDark());
+  }
+
+  $effect(() => {
+    // restyle when theme or size change
+    void settings.theme; void settings.size;
+    tick().then(style);
+  });
+
+  function onload() {
+    const doc = frame?.contentDocument;
+    if (!doc || !doc.body) return;
+    if (!doc.getElementById('kr-style')) {
+      const s = doc.createElement('style');
+      s.id = 'kr-style';
+      s.textContent = READER_CSS;
+      doc.head.appendChild(s);
+    }
+    style();
+    // wrap tables so wide ones scroll inside themselves
+    doc.querySelectorAll('table').forEach((t) => {
+      if (t.parentElement?.classList.contains('kr-scroll') || t.closest('[class*="infobox"]')) return;
+      const w = doc.createElement('div');
+      w.className = 'kr-scroll';
+      t.replaceWith(w);
+      w.appendChild(t);
+    });
+    // keep navigation inside the app
+    doc.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest('a');
+      if (!a || !a.getAttribute('href') || e.defaultPrevented) return;
+      const href = a.getAttribute('href')!;
+      if (href.startsWith('#')) return;
+      const target = parseContentUrl(a.href);
+      if (target) {
+        e.preventDefault();
+        go(readHref(target.book, target.path));
+      } else {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      }
+    });
+    // headings for the table of contents
+    toc = [...doc.querySelectorAll('h2, h3')]
+      .map((h, i) => {
+        if (!h.id) h.id = 'kr-h' + i;
+        return { id: h.id, text: (h.textContent ?? '').replace(/\[edit\]/g, '').trim(), level: h.tagName === 'H2' ? 2 : 3 };
+      })
+      .filter((h) => h.text);
+    title = doc.title || doc.querySelector('h1')?.textContent?.trim() || articlePath;
+    // the frame grows with the article so the page itself scrolls
+    const fit = () => {
+      if (frame) frame.style.height = doc.documentElement.scrollHeight + 'px';
+    };
+    fit();
+    new ResizeObserver(fit).observe(doc.documentElement);
+    doc.querySelectorAll('img').forEach((i) => i.addEventListener('load', fit));
+    status = 'ready';
+    addRecent({ book, path: articlePath, title });
+    tick().then(() => {
+      fit();
+      const saved = history.state?.scroll;
+      if (hash) jump(decodeURIComponent(hash));
+      else if (typeof saved === 'number') window.scrollTo(0, saved);
+    });
+  }
+
+  function headingTop(id: string): number | null {
+    const doc = frame?.contentDocument;
+    const el = doc?.getElementById(id);
+    if (!el || !frame) return null;
+    return frame.getBoundingClientRect().top + window.scrollY + el.getBoundingClientRect().top;
+  }
+  function jump(id: string) {
+    const top = headingTop(id);
+    if (top !== null) window.scrollTo({ top: top - 76, behavior: 'smooth' });
+    sheet = false;
+  }
+
+  let raf = 0;
+  function onscroll() {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      let cur = '';
+      for (const h of toc) {
+        const t = headingTop(h.id);
+        if (t !== null && t - window.scrollY <= 110) cur = h.id;
+      }
+      active = cur;
+    });
+  }
+
+  async function random() {
+    try {
+      const r = await randomArticle(book);
+      go(readHref(r.book, r.path));
+    } catch {
+      toast('Random article is not available right now');
+    }
+  }
+  function bookmark() {
+    toast(toggleBookmark({ book, path: articlePath, title: title || articlePath }) ? 'Saved' : 'Removed from saved');
+  }
+  $effect(() => { tocOpen = sheet; });
+  $effect(() => { if (!tocOpen) sheet = false; else sheet = true; });
+  $effect(() => {
+    const mq = matchMedia('(min-width: 960px)');
+    wide = mq.matches;
+    const f = () => (wide = mq.matches);
+    mq.addEventListener('change', f);
+    return () => mq.removeEventListener('change', f);
+  });
+</script>
+
+<svelte:window onscroll={onscroll} />
+<svelte:head><title>{title ? title + ' · ' : ''}Kiwix Reader</title></svelte:head>
+
+{#if status === 'missing'}
+  <div class="notfound">
+    <h1 class="hero">Not found</h1>
+    <p class="sub">That article isn’t in {bookTitle(book)}. Try searching for it.</p>
+    <a class="btn primary" href="/" onclick={link}>Back to the library</a>
+  </div>
+{:else if status === 'error'}
+  <div class="state err" role="alert"><strong>Couldn’t load this article.</strong><p class="meta">The Kiwix server did not answer.</p><button class="btn" onclick={() => location.reload()}>Try again</button></div>
+{:else}
+  <div class="reader toc-on">
+    {#if toc.length}
+      <nav class="toc" class:sheetopen={sheet && !wide} aria-label="Contents">
+        <h4>Contents</h4>
+        {#each toc as h}
+          <button class:act={active === h.id} class={'l' + h.level} class:l3={h.level === 3} onclick={() => jump(h.id)}>{h.text}</button>
+        {/each}
+      </nav>
+    {:else}
+      <div></div>
+    {/if}
+    <div>
+      <div class="crumbs"><a href="/" onclick={link}>Library</a> › {bookTitle(book)}</div>
+      <div class="tools">
+        <button class="btn" onclick={() => history.back()}>← Back</button>
+        <button class="btn" onclick={bookmark} aria-pressed={saved}>{saved ? '🔖 Saved' : '🔖 Save'}</button>
+        <button class="btn" onclick={random}>🎲 Random</button>
+        <a class="btn" href={contentUrl(book, articlePath)} target="_blank" rel="noopener" title="Open the plain Kiwix page">Original ↗</a>
+      </div>
+      <div class="paper">
+        {#if status !== 'ready'}<div class="loading"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>{/if}
+        {#if src}
+          <iframe bind:this={frame} {src} title={title || 'Article'} {onload} style:visibility={status === 'ready' ? 'visible' : 'hidden'}></iframe>
+        {/if}
+      </div>
+    </div>
+  </div>
+{/if}

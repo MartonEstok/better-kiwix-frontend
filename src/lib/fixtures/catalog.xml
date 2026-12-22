@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"
+      xmlns:dc="http://purl.org/dc/terms/"
+      xmlns:opds="https://specs.opds.io/opds-1.2"
+      xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">
+  <id>1135fd7a-69b8-183a-e77f-d40435be542d</id>
+
+  <link rel="self"
+        href="/catalog/v2/entries"
+        type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
+  <link rel="start"
+        href="/catalog/v2/root.xml"
+        type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+  <link rel="up"
+        href="/catalog/v2/root.xml"
+        type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+
+  <title>All Entries</title>
+  <updated>2026-12-22T08:19:33Z</updated>
+
+  <entry>
+    <id>urn:uuid:a02259e8-70dc-50c2-1e71-be6d6a2884d2</id>
+    <title>Test Wikipedia</title>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <summary>Fixture</summary>
+    <language>eng</language>
+    <name>test_wiki</name>
+    <flavour></flavour>
+    <category></category>
+    <tags>_ftindex:yes;_ftindex:yes;_pictures:yes;_videos:yes;_details:yes</tags>
+    <articleCount>8</articleCount>
+    <mediaCount>1</mediaCount>
+    <link rel="http://opds-spec.org/image/thumbnail"
+          href="/catalog/v2/illustration/a02259e8-70dc-50c2-1e71-be6d6a2884d2/?size=48"
+          type="text/plain;charset=utf-8;width=48;height=48;scale=1"/>
+    <link type="text/html" href="/content/test_wiki" />
+    <author>
+      <name>test</name>
+    </author>
+    <publisher>
+      <name>test</name>
+    </publisher>
+    <dc:issued>2026-12-22T00:00:00Z</dc:issued>
+    
+  </entry>
+</feed>
