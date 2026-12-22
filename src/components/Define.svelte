@@ -4,8 +4,11 @@
   import { library } from '../lib/store.svelte';
   import { link, readHref } from '../lib/router.svelte';
 
-  let { word }: { word: string } = $props();
-  const dicts = $derived(library.books.filter(isDictionary));
+  let { word, book = '' }: { word: string; book?: string } = $props();
+  // A book chip narrows the dictionaries too; a non-dictionary book shows none.
+  const dicts = $derived(library.books.filter((b) => isDictionary(b) && (!book || b.name === book)));
+  // Only the languages this reader cares about; the rest stays behind "Full entry".
+  const KEEP = /^(english|hungarian|angol|magyar)$/i;
   let entries = $state<Entry[]>([]);
   let loading = $state(true);
 
@@ -16,7 +19,10 @@
     loading = books.length > 0;
     Promise.all(books.map((b) => lookup(b, w, ctl.signal).catch(() => null))).then((r) => {
       if (ctl.signal.aborted) return;
-      entries = r.filter((e): e is Entry => !!e && e.definitions.length > 0);
+      entries = r.filter((e): e is Entry => !!e).map((e) => {
+        const kept = e.definitions.filter((d) => KEEP.test(d.language));
+        return { ...e, definitions: kept.length ? kept : e.definitions.slice(0, 1) };
+      }).filter((e) => e.definitions.length > 0);
       loading = false;
     });
     return () => ctl.abort();

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { search, suggest, type SearchPage, type Suggestion } from '../lib/api';
+  import { searchMany, suggest, type SearchPage, type Suggestion } from '../lib/api';
   import { scopeBooks, library, bookTitle } from '../lib/store.svelte';
   import { link, readHref, searchHref } from '../lib/router.svelte';
   import Parts from './Parts.svelte';
@@ -20,7 +20,7 @@
     const ctl = new AbortController();
     loading = true;
     err = null;
-    search(books, query, (p - 1) * SIZE + 1, SIZE, ctl.signal)
+    searchMany(books, query, p, SIZE, ctl.signal)
       .then(async (d) => {
         data = d;
         loading = false;
@@ -31,7 +31,7 @@
     return () => ctl.abort();
   });
   // Some Kiwix versions report a wrong total; fall back to what we can see.
-  const hasNext = $derived(data ? data.total > page * SIZE || (data.total < data.hits.length + (page - 1) * SIZE && data.hits.length === SIZE) : false);
+  const hasNext = $derived(data ? data.more ?? (data.total > page * SIZE || (data.total < data.hits.length + (page - 1) * SIZE && data.hits.length === SIZE)) : false);
   const hits = $derived(data ? data.hits.filter((h) => !titles.some((s) => s.book === h.book && s.path === h.path)) : []);
 </script>
 
@@ -43,7 +43,7 @@
       {#each library.books as b}<a href={searchHref(q, 1, b.name)} onclick={link} aria-current={book === b.name}>{b.title}</a>{/each}
     </nav>
   {/if}
-  {#if page === 1 && isSingleWord(q)}<div class="defbox"><Define word={q} /></div>{/if}
+  {#if page === 1 && isSingleWord(q)}<div class="defbox"><Define word={q} {book} /></div>{/if}
   {#if loading}
     {#each [1, 2, 3, 4] as i}<div class="skeleton"></div>{/each}
   {:else if err}

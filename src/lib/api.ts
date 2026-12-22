@@ -43,6 +43,8 @@ export interface SearchPage {
   start: number;
   pageSize: number;
   hits: SearchHit[];
+  /** Set when the result merges several books and knows whether another page exists. */
+  more?: boolean;
 }
 
 const decodeEntities = (s: string) => {
@@ -149,6 +151,23 @@ export async function search(books: string[], q: string, start = 1, pageSize = 2
   const b = books.map((n) => `books.name=${encodeURIComponent(n)}`).join('&');
   const url = `${BASE}/search?${b}&pattern=${encodeURIComponent(q)}&format=xml&start=${start}&pageLength=${pageSize}`;
   return parseSearch(await get(url, signal));
+}
+
+/**
+ * Kiwix rejects some multi-book searches (e.g. books in different languages), so each book is
+ * searched on its own and the hits are interleaved.
+ */
+export async function searchMany(books: string[], q: string, page = 1, pageSize = 20, signal?: AbortSignal): Promise<SearchPage> {
+  if (books.length <= 1) return search(books, q, (page - 1) * pageSize + 1, pageSize, signal);
+  const per = Math.ceil(pageSize / books.length);
+  const start = (page - 1) * per + 1;
+  const res = await Promise.allSettled(books.map((b) => search([b], q, start, per, signal)));
+  const ok = res.filter((r): r is PromiseFulfilledResult<SearchPage> => r.status === 'fulfilled').map((r) => r.value);
+  if (!ok.length) throw (res[0] as PromiseRejectedResult).reason;
+  const hits: SearchHit[] = [];
+  for (let i = 0; i < per; i++) for (const r of ok) if (r.hits[i]) hits.push(r.hits[i]);
+  const more = ok.some((r) => r.total > page * per || r.hits.length === per && r.total < r.hits.length);
+  return { total: hits.length, start, pageSize, hits, more };
 }
 
 /** Follows /random and reports the article it ended on. */
