@@ -23,7 +23,7 @@ jobs:
       - run: docker build -t kiwix-ui:ci .
   publish:
     needs: [test, docker]
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -38,7 +38,7 @@ jobs:
       - name: Build and push
         run: |
           image=ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')
-          tag=$(echo "$GITHUB_REF_NAME" | tr '/' '-')
+          tag=$(echo "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" | tr '/' '-')
           docker build -t "$image:$tag" -t "$image:sha-${GITHUB_SHA::7}" .
-          [ "$GITHUB_REF_NAME" != main ] || docker tag "$image:$tag" "$image:latest"
+          [ "$tag" != main ] || docker tag "$image:$tag" "$image:latest"
           docker push --all-tags "$image"
