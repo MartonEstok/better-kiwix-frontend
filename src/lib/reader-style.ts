@@ -35,12 +35,25 @@ th { font-weight: 600; }
 pre, code { font-size: .85em; background: var(--kr-paper2); border-radius: 4px; }
 pre { padding: 12px; overflow-x: auto; }
 blockquote { margin-left: 0; padding-left: 1em; border-left: 0; font-style: italic; color: var(--kr-muted); }
-[class*="infobox"], .thumb, .thumbinner { background: transparent !important; }
-[class*="infobox"] { border: 0 !important; border-top: 2px solid var(--kr-ink) !important; border-bottom: 1px solid var(--kr-rule) !important; border-radius: 0 !important; }
+.thumb, .thumbinner, table, th, td, .infobox, .navbox, .sidebar, .wikitable, [style*="background"] { background-color: transparent !important; }
+body > div, body > main, body > article, body > section, .mw-body, .mw-body-content, #content, #bodyContent, #mw-content-text, .mw-parser-output { background: transparent !important; border: 0 !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; max-width: none !important; box-shadow: none !important; }
+table.infobox, .infobox { border: 0 !important; border-top: 2px solid var(--kr-ink) !important; border-bottom: 1px solid var(--kr-rule) !important; border-radius: 0 !important; font-size: .88em; line-height: 1.4; }
+.infobox th, .infobox td { border: 0 !important; padding: 5px 8px !important; vertical-align: top; text-align: left; }
+.infobox tr + tr > th, .infobox tr + tr > td { border-top: 1px solid var(--kr-rule) !important; }
+.infobox th.infobox-label, .infobox th[scope="row"] { font-weight: 400 !important; color: var(--kr-muted) !important; }
+.infobox .infobox-above, .infobox caption, .infobox .infobox-title { font-size: 1.15em; font-weight: 600 !important; text-align: left !important; color: var(--kr-ink) !important; padding: 8px !important; }
+.infobox .infobox-header, .infobox th[colspan="2"]:not(.infobox-above) { font-weight: 600 !important; background-color: var(--kr-paper2) !important; color: var(--kr-ink) !important; text-align: left !important; }
+.infobox .infobox-full-data { text-align: left !important; }
+.infobox img { max-width: 100% !important; }
+table a, .infobox a, sup a, .reference a, .navbox a { text-decoration: none !important; }
+table a:hover, .infobox a:hover, sup a:hover { text-decoration: underline !important; text-decoration-color: var(--kr-red) !important; }
+.mw-collapsible-toggle, .mw-collapsible-toggle a { color: var(--kr-muted) !important; font-weight: 400 !important; font-size: .9em; }
+table.wikitable, .navbox, .sidebar { border: 0 !important; }
+.wikitable th { border: 0 !important; border-bottom: 1px solid var(--kr-ink) !important; text-align: left; padding: 5px 8px !important; }
+.wikitable td { border: 0 !important; border-bottom: 1px solid var(--kr-rule) !important; padding: 5px 8px !important; }
 .hatnote, .dablink { color: var(--kr-muted) !important; font-style: italic; padding-left: 0 !important; margin-left: 0 !important; }
 .mw-editsection, .noprint { display: none !important; }
-@media (max-width: 640px) { [class*="infobox"] { float: none !important; width: 100% !important; margin: 1em 0 !important; } }
-.kr-dark table, .kr-dark th, .kr-dark td, .kr-dark [class*="infobox"], .kr-dark .thumbinner, .kr-dark .navbox, .kr-dark [style*="background"] {
-  background-color: transparent !important; color: inherit !important; }
+@media (max-width: 640px) { table.infobox, .infobox { float: none !important; width: 100% !important; max-width: 100% !important; margin: 1em 0 !important; } }
+.kr-dark table, .kr-dark th, .kr-dark td, .kr-dark .infobox, .kr-dark .thumbinner, .kr-dark .navbox { color: inherit !important; }
 .kr-dark img { filter: brightness(.9) contrast(1.05); }
 `;
