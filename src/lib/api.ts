@@ -74,9 +74,13 @@ export function parseCatalog(xml: string): Book[] {
     const icon = links.find((l) => l.getAttribute('rel')?.endsWith('/image/thumbnail'))?.getAttribute('href') ?? undefined;
     const zim = links.find((l) => l.getAttribute('type') === 'application/x-zim');
     const size = Number(zim?.getAttribute('length'));
+    // kiwix-serve addresses a book by the last part of its /content/<id> link, which is the file name
+    // (for example wikipedia_en_all_maxi_2026-08), not by the catalog <name> (wikipedia_en_all_maxi).
+    const href = links.find((l) => l.getAttribute('type') === 'text/html')?.getAttribute('href') ?? '';
+    const key = href.match(/\/content\/([^/?#]+)/)?.[1];
     return {
       id: text(e, 'id').replace(/^urn:uuid:/, ''),
-      name: text(e, 'name'),
+      name: key ? decodeURIComponent(key) : text(e, 'name'),
       title: text(e, 'title'),
       summary: text(e, 'summary'),
       language: text(e, 'language'),
@@ -119,7 +123,10 @@ export function parseSearch(xml: string): SearchPage {
 
 async function get(url: string, signal?: AbortSignal): Promise<string> {
   const res = await fetch(url, { signal });
-  if (!res.ok) throw new Error(`Kiwix answered ${res.status}`);
+  if (!res.ok) {
+    const body = (await res.text().catch(() => '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+    throw new Error(`Kiwix answered ${res.status}${body ? ': ' + body : ''}`);
+  }
   return res.text();
 }
 

@@ -13,6 +13,10 @@ describe('catalog', () => {
     expect(b.id).toMatch(/^[0-9a-f-]{36}$/);
     expect(b.icon).toBe('/kiwix/catalog/v2/illustration/' + b.id + '/?size=48');
   });
+  it('addresses a book by its /content/ id, not the catalog name', () => {
+    const xml = fx('catalog.xml').replace('<name>test_wiki</name>', '<name>test_wiki_maxi</name>').replace('href="/content/test_wiki"', 'href="/content/test_wiki_maxi_2026-08"');
+    expect(parseCatalog(xml)[0].name).toBe('test_wiki_maxi_2026-08');
+  });
   it('rejects non-XML', () => {
     expect(() => parseCatalog('<html')).toThrow();
   });
