@@ -40,7 +40,7 @@
     {#key router.key}
       {#if r.name === 'home'}<Home />
       {:else if r.name === 'saved'}<Saved />
-      {:else if r.name === 'search'}<Results q={r.q} page={r.page} />
+      {:else if r.name === 'search'}<Results q={r.q} page={r.page} book={r.book} />
       {:else if r.name === 'read'}<Reader book={r.book} path={r.path} bind:tocOpen />
       {/if}
     {/key}

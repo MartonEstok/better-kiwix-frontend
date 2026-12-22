@@ -3,8 +3,10 @@
   import { scopeBooks, library, bookTitle } from '../lib/store.svelte';
   import { link, readHref, searchHref } from '../lib/router.svelte';
   import Parts from './Parts.svelte';
+  import Define from './Define.svelte';
+  import { isSingleWord } from '../lib/define';
 
-  let { q, page }: { q: string; page: number } = $props();
+  let { q, page, book = '' }: { q: string; page: number; book?: string } = $props();
   const SIZE = 20;
   let data = $state<SearchPage | null>(null);
   let err = $state<string | null>(null);
@@ -13,7 +15,7 @@
   let titles = $state<Suggestion[]>([]);
 
   $effect(() => {
-    const query = q, p = page, _r = retry, books = scopeBooks(), ready = !library.loading;
+    const query = q, p = page, _r = retry, books = book ? [book] : scopeBooks(), ready = !library.loading;
     if (!ready) return;
     const ctl = new AbortController();
     loading = true;
@@ -35,6 +37,13 @@
 </script>
 
 <h1 class="hero" style="font-size:28px">Results for “{q}”</h1>
+{#if library.books.length > 1}
+  <div class="chips" role="group" aria-label="Search in">
+    <a href={searchHref(q)} onclick={link} class:on={!book}>All books</a>
+    {#each library.books as b}<a href={searchHref(q, 1, b.name)} onclick={link} class:on={book === b.name}>{b.title}</a>{/each}
+  </div>
+{/if}
+{#if page === 1 && isSingleWord(q)}<Define word={q} compact />{/if}
 {#if loading}
   <p class="sub">Searching…</p>
   {#each [1, 2, 3, 4] as i}<div class="skeleton"></div>{/each}
@@ -66,9 +75,9 @@
   </div>
   {#if page > 1 || hasNext}
     <div class="pager">
-      <a class="btn" href={searchHref(q, page - 1)} onclick={link} aria-disabled={page <= 1} style:visibility={page <= 1 ? 'hidden' : 'visible'}>← Previous</a>
+      <a class="btn" href={searchHref(q, page - 1, book)} onclick={link} aria-disabled={page <= 1} style:visibility={page <= 1 ? 'hidden' : 'visible'}>← Previous</a>
       <span class="meta">Page {page}</span>
-      <a class="btn" href={searchHref(q, page + 1)} onclick={link} style:visibility={hasNext ? 'visible' : 'hidden'}>Next →</a>
+      <a class="btn" href={searchHref(q, page + 1, book)} onclick={link} style:visibility={hasNext ? 'visible' : 'hidden'}>Next →</a>
     </div>
   {/if}
 {/if}

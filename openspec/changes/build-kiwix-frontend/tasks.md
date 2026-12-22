@@ -42,3 +42,9 @@
 - [x] 8.1 Dockerfile and Caddyfile with environment variables, README
 - [ ] 8.2 Deploy to the NAS as /volume1/docker/claude/kiwix-ui through the guarded Docker connector (after Marton's go-ahead)
 - [ ] 8.3 Check on iPad over Tailscale and hand over
+
+## 9. Across libraries and dictionaries
+
+- [x] 9.1 Book filter chips on results, query URL carries the book
+- [x] 9.2 Dictionary lookup (direct page, then suggest), definition extraction with tests
+- [x] 9.3 Define bubble and sheet in the reader, definition card on single-word searches

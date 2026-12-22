@@ -3,6 +3,9 @@
   import { contentUrl, parseContentUrl, randomArticle } from '../lib/api';
   import { go, readHref, link } from '../lib/router.svelte';
   import { READER_CSS } from '../lib/reader-style';
+  import { isDictionary } from '../lib/api';
+  import { isSingleWord } from '../lib/define';
+  import Define from './Define.svelte';
   import { addRecent, bookmarks, isBookmarked, toggleBookmark, settings, library, toast, bookTitle, isDark } from '../lib/store.svelte';
 
   let { book, path, tocOpen = $bindable(false) }: { book: string; path: string; tocOpen?: boolean } = $props();
@@ -15,6 +18,10 @@
   let title = $state('');
   let wide = $state(true);
   let sheet = $state(false);
+  let bubble = $state<{ word: string; x: number; y: number } | null>(null);
+  let defWord = $state('');
+  const hasDict = $derived(library.books.some(isDictionary));
+  let selTimer: ReturnType<typeof setTimeout>;
 
   const articlePath = $derived(path.split('#')[0]);
   const hash = $derived(path.includes('#') ? path.split('#')[1] : '');
@@ -91,6 +98,21 @@
         a.rel = 'noopener noreferrer';
       }
     });
+    // select a word to look it up in the dictionaries
+    doc.addEventListener('selectionchange', () => {
+      clearTimeout(selTimer);
+      selTimer = setTimeout(() => {
+        const sel = doc.getSelection();
+        const word = sel?.toString().trim() ?? '';
+        if (!hasDict || !sel || sel.rangeCount === 0 || !isSingleWord(word) || !frame) {
+          bubble = null;
+          return;
+        }
+        const r = sel.getRangeAt(0).getBoundingClientRect();
+        const f = frame.getBoundingClientRect();
+        bubble = { word, x: Math.min(Math.max(f.left + r.left + r.width / 2, 60), innerWidth - 60), y: Math.max(f.top + r.top - 48, 70) };
+      }, 250);
+    });
     // headings for the table of contents
     toc = [...doc.querySelectorAll('h2, h3')]
       .map((h, i) => {
@@ -141,6 +163,7 @@
 
   let raf = 0;
   function onscroll() {
+    bubble = null;
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
       let cur = '';
@@ -175,6 +198,15 @@
 </script>
 
 <svelte:window onscroll={onscroll} />
+{#if bubble}
+  <button class="bubble" style:left="{bubble.x}px" style:top="{bubble.y}px" onclick={() => { defWord = bubble!.word; bubble = null; frame?.contentDocument?.getSelection()?.removeAllRanges(); }}>📖 Define</button>
+{/if}
+{#if defWord}
+  <div class="defsheet" role="dialog" aria-label="Definition">
+    <div class="head"><h3>{defWord}</h3><button class="icon" aria-label="Close" onclick={() => (defWord = '')}>✕</button></div>
+    <Define word={defWord} />
+  </div>
+{/if}
 <svelte:head><title>{title ? title + ' · ' : ''}Kiwix Reader</title></svelte:head>
 
 {#if status === 'missing'}

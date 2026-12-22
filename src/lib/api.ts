@@ -13,6 +13,7 @@ export interface Book {
   mediaCount: number;
   size?: number;
   icon?: string;
+  tags: string;
 }
 
 export interface Suggestion {
@@ -87,6 +88,7 @@ export function parseCatalog(xml: string): Book[] {
       articleCount: Number(text(e, 'articleCount')) || 0,
       mediaCount: Number(text(e, 'mediaCount')) || 0,
       size: size > 0 ? size : undefined,
+      tags: text(e, 'tags'),
       icon: icon ? BASE + icon : undefined,
     };
   });
@@ -175,3 +177,6 @@ export function parseContentUrl(href: string, origin = location.origin): { book:
   const m = u.pathname.match(/^\/kiwix\/content\/([^/]+)\/(.+)$/);
   return m ? { book: m[1], path: m[2] + u.hash } : null;
 }
+
+/** Wiktionary-style books are used for tap-to-define. */
+export const isDictionary = (b: Pick<Book, 'name' | 'title' | 'tags'>) => /wiktionary|dictionary/i.test(`${b.name} ${b.title} ${b.tags}`);

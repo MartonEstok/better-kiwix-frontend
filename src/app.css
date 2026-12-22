@@ -106,3 +106,19 @@ h2.sec { font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; col
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 @media (min-width: 960px) { .toc-btn { display: none; } }
+
+.define { margin: 0 0 20px; display: grid; gap: 12px; }
+.defcard { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; font-family: var(--serif); }
+.defcard header { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-family: var(--sans); font-size: 13px; margin-bottom: 6px; }
+.defcard h4 { margin: 10px 0 2px; font-size: 18px; }
+.defcard .pos { font-family: var(--sans); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 8px; }
+.defcard ol { margin: 4px 0 0; padding-left: 22px; line-height: 1.5; }
+.define.compact .defcard { box-shadow: none; }
+.chips { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+.chips a { text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+.chips a.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.bubble { position: fixed; z-index: 45; transform: translateX(-50%); background: var(--accent); color: var(--on-accent); border: 0; border-radius: 999px; padding: 7px 14px; font-weight: 700; box-shadow: var(--shadow); }
+.defsheet { position: fixed; z-index: 48; left: 0; right: 0; bottom: 0; max-height: 65vh; overflow: auto; background: var(--bg); border-radius: 20px 20px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(0, 0, 0, .3); }
+@media (min-width: 700px) { .defsheet { left: auto; right: 16px; bottom: 16px; width: 420px; border-radius: 20px; } }
+.defsheet .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.defsheet h3 { margin: 0; font-family: var(--serif); font-size: 22px; }
