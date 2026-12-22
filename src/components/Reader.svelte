@@ -99,17 +99,28 @@
       })
       .filter((h) => h.text);
     title = doc.title || doc.querySelector('h1')?.textContent?.trim() || articlePath;
-    // the frame grows with the article so the page itself scrolls
+    // The frame grows with the article so the page itself scrolls. Measure the content box, not the
+    // frame viewport, otherwise pages that use vh/% heights would grow the frame forever.
+    let fitRaf = 0;
+    let fits = 0;
+    const fitStart = Date.now();
     const fit = () => {
-      if (frame) frame.style.height = doc.documentElement.scrollHeight + 'px';
+      cancelAnimationFrame(fitRaf);
+      fitRaf = requestAnimationFrame(() => {
+        if (!frame) return;
+        // safety net: a page that keeps growing its own frame gets frozen instead of fighting the reader
+        const h = Math.ceil(doc.documentElement.getBoundingClientRect().height);
+        if (Math.abs(h - frame.offsetHeight) <= 1) return;
+        if (Date.now() - fitStart < 8000 && ++fits > 400) return;
+        frame.style.height = h + 'px';
+      });
     };
     fit();
-    new ResizeObserver(fit).observe(doc.documentElement);
+    new ResizeObserver(fit).observe(doc.body);
     doc.querySelectorAll('img').forEach((i) => i.addEventListener('load', fit));
     status = 'ready';
     addRecent({ book, path: articlePath, title });
     tick().then(() => {
-      fit();
       const saved = history.state?.scroll;
       if (hash) jump(decodeURIComponent(hash));
       else if (typeof saved === 'number') window.scrollTo(0, saved);
@@ -197,7 +208,7 @@
       <div class="paper">
         {#if status !== 'ready'}<div class="loading"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>{/if}
         {#if src}
-          <iframe bind:this={frame} {src} title={title || 'Article'} {onload} style:visibility={status === 'ready' ? 'visible' : 'hidden'}></iframe>
+          <iframe bind:this={frame} {src} scrolling="no" title={title || 'Article'} {onload} style:visibility={status === 'ready' ? 'visible' : 'hidden'}></iframe>
         {/if}
       </div>
     </div>

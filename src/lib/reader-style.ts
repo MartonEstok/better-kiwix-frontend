@@ -1,6 +1,9 @@
 // CSS injected into every article. It restyles Kiwix's HTML without changing its content.
 export const READER_CSS = `
 :root { color-scheme: light dark; }
+html, body { height: auto !important; overflow-y: hidden !important; }
+/* vh/% based minimum heights would grow with the frame we size to the content */
+*, *::before, *::after { min-height: 0 !important; }
 html, body { background: var(--kr-surface) !important; color: var(--kr-text) !important; }
 body { font-family: var(--kr-serif) !important; font-size: var(--kr-size) !important; line-height: 1.7 !important;
   max-width: 46rem; margin: 0 auto !important; padding: clamp(18px, 4vw, 44px) !important; overflow-wrap: break-word; -webkit-text-size-adjust: 100%; }
