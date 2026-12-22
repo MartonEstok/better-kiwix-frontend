@@ -5,10 +5,10 @@
   let { entries, empty }: { entries: Entry[]; empty: string } = $props();
 </script>
 
-<div class="list">
+<div>
   {#each entries as e (e.book + e.path)}
-    <a class="item" href={readHref(e.book, e.path)} onclick={link}>
-      <span><b>{e.title}</b><br /><small>{bookTitle(e.book)}</small></span>
+    <a class="row" href={readHref(e.book, e.path)} onclick={link}>
+      <b>{e.title}</b><span class="meta r">{bookTitle(e.book)}</span>
     </a>
   {:else}
     <div class="empty">{empty}</div>

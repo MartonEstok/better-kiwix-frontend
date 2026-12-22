@@ -4,7 +4,7 @@
   import { library } from '../lib/store.svelte';
   import { link, readHref } from '../lib/router.svelte';
 
-  let { word, compact = false }: { word: string; compact?: boolean } = $props();
+  let { word }: { word: string } = $props();
   const dicts = $derived(library.books.filter(isDictionary));
   let entries = $state<Entry[]>([]);
   let loading = $state(true);
@@ -25,15 +25,15 @@
 </script>
 
 {#if dicts.length}
-  <div class="define" class:compact>
+  <div class="define">
     {#if loading}
-      <div class="skeleton" style="height:56px"></div>
+      <div class="skeleton"></div>
     {:else if !entries.length}
       <p class="meta">No dictionary entry for “{word}”.</p>
     {/if}
     {#each entries as e}
-      <section class="defcard">
-        <header><span class="chip">{title(e.book)}</span> <a href={readHref(e.book, e.path)} onclick={link}>Open full entry →</a></header>
+      <section class="dict">
+        <div class="src"><span>{title(e.book)}</span><a href={readHref(e.book, e.path)} onclick={link}>Full entry</a></div>
         {#each e.definitions as d}
           <h4>{d.language}</h4>
           {#each d.senses as s}

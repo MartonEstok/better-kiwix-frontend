@@ -2,13 +2,14 @@
   import { tick, untrack } from 'svelte';
   import { contentUrl, parseContentUrl, randomArticle } from '../lib/api';
   import { go, readHref, link } from '../lib/router.svelte';
-  import { READER_CSS } from '../lib/reader-style';
+  import { readerCss } from '../lib/reader-style';
+  import Icon from './Icon.svelte';
   import { isDictionary } from '../lib/api';
   import { isSingleWord } from '../lib/define';
   import Define from './Define.svelte';
   import { addRecent, bookmarks, isBookmarked, toggleBookmark, settings, library, toast, bookTitle, isDark } from '../lib/store.svelte';
 
-  let { book, path, tocOpen = $bindable(false) }: { book: string; path: string; tocOpen?: boolean } = $props();
+  let { book, path }: { book: string; path: string } = $props();
 
   interface Heading { id: string; text: string; level: number }
   let frame = $state<HTMLIFrameElement>();
@@ -52,8 +53,8 @@
     const v = (n: string) => cs.getPropertyValue(n).trim();
     const root = doc.documentElement;
     const map: Record<string, string> = {
-      '--kr-bg': v('--bg'), '--kr-surface': v('--surface'), '--kr-text': v('--text'), '--kr-muted': v('--muted'),
-      '--kr-line': v('--line'), '--kr-accent': v('--accent'), '--kr-serif': v('--serif'), '--kr-size': settings.size + 'px',
+      '--kr-paper': v('--paper'), '--kr-paper2': v('--paper2'), '--kr-ink': v('--ink'), '--kr-muted': v('--muted'),
+      '--kr-rule': v('--rule'), '--kr-red': v('--red'), '--kr-serif': v('--serif'), '--kr-size': settings.size + 'px',
     };
     for (const [k, val] of Object.entries(map)) root.style.setProperty(k, val);
     root.classList.toggle('kr-dark', isDark());
@@ -71,7 +72,7 @@
     if (!doc.getElementById('kr-style')) {
       const s = doc.createElement('style');
       s.id = 'kr-style';
-      s.textContent = READER_CSS;
+      s.textContent = readerCss();
       doc.head.appendChild(s);
     }
     style();
@@ -186,8 +187,6 @@
   function bookmark() {
     toast(toggleBookmark({ book, path: articlePath, title: title || articlePath }) ? 'Saved' : 'Removed from saved');
   }
-  $effect(() => { tocOpen = sheet; });
-  $effect(() => { if (!tocOpen) sheet = false; else sheet = true; });
   $effect(() => {
     const mq = matchMedia('(min-width: 960px)');
     wide = mq.matches;
@@ -199,11 +198,11 @@
 
 <svelte:window onscroll={onscroll} />
 {#if bubble}
-  <button class="bubble" style:left="{bubble.x}px" style:top="{bubble.y}px" onclick={() => { defWord = bubble!.word; bubble = null; frame?.contentDocument?.getSelection()?.removeAllRanges(); }}>📖 Define</button>
+  <button class="bubble" style:left="{bubble.x}px" style:top="{bubble.y}px" onclick={() => { defWord = bubble!.word; bubble = null; frame?.contentDocument?.getSelection()?.removeAllRanges(); }}><Icon name="book" />Define</button>
 {/if}
 {#if defWord}
   <div class="defsheet" role="dialog" aria-label="Definition">
-    <div class="head"><h3>{defWord}</h3><button class="icon" aria-label="Close" onclick={() => (defWord = '')}>✕</button></div>
+    <div class="head"><h3>{defWord}</h3><button class="ib" aria-label="Close" onclick={() => (defWord = '')}><Icon name="x" /></button></div>
     <Define word={defWord} />
   </div>
 {/if}
@@ -211,33 +210,33 @@
 
 {#if status === 'missing'}
   <div class="notfound">
-    <h1 class="hero">Not found</h1>
-    <p class="sub">That article isn’t in {bookTitle(book)}. Try searching for it.</p>
-    <a class="btn primary" href="/" onclick={link}>Back to the library</a>
+    <h1>Not found</h1>
+    <p class="lede">That article isn’t in {bookTitle(book)}. Try searching for it.</p>
+    <a class="btn" href="/" onclick={link}>Back to the library</a>
   </div>
 {:else if status === 'error'}
-  <div class="state err" role="alert"><strong>Couldn’t load this article.</strong><p class="meta">The Kiwix server did not answer.</p><button class="btn" onclick={() => location.reload()}>Try again</button></div>
+  <div class="state" role="alert"><strong>Couldn’t load this article.</strong><p class="meta">The Kiwix server did not answer.</p><button class="btn" onclick={() => location.reload()}>Try again</button></div>
 {:else}
-  <div class="reader toc-on">
-    {#if toc.length}
-      <nav class="toc" class:sheetopen={sheet && !wide} aria-label="Contents">
+  <div class="reader">
+    <nav class="toc" class:sheet aria-label="Contents">
+      {#if toc.length}
         <h4>Contents</h4>
         {#each toc as h}
-          <button class:act={active === h.id} class={'l' + h.level} class:l3={h.level === 3} onclick={() => jump(h.id)}>{h.text}</button>
+          <button class:act={active === h.id} class:l3={h.level === 3} onclick={() => jump(h.id)}>{h.text}</button>
         {/each}
-      </nav>
-    {:else}
-      <div></div>
-    {/if}
-    <div>
-      <div class="crumbs"><a href="/" onclick={link}>Library</a> › {bookTitle(book)}</div>
-      <div class="tools">
-        <button class="btn" onclick={() => history.back()}>← Back</button>
-        <button class="btn" onclick={bookmark} aria-pressed={saved}>{saved ? '🔖 Saved' : '🔖 Save'}</button>
-        <button class="btn" onclick={random}>🎲 Random</button>
-        <a class="btn" href={contentUrl(book, articlePath)} target="_blank" rel="noopener" title="Open the plain Kiwix page">Original ↗</a>
+      {/if}
+    </nav>
+    <div class="art">
+      <div class="artbar">
+        <a href="/" onclick={link}>{bookTitle(book)}</a>
+        <span class="tools">
+          <button class="ib quiet" onclick={() => history.back()} title="Back" aria-label="Back"><Icon name="back" /></button>
+          <button class="ib quiet" onclick={bookmark} aria-pressed={saved} title={saved ? 'Remove from saved' : 'Save'} aria-label={saved ? 'Remove from saved' : 'Save'}><Icon name="mark" /></button>
+          {#if toc.length}<button class="ib quiet toc-btn" onclick={() => (sheet = !sheet)} title="Contents" aria-label="Contents"><Icon name="list" /></button>{/if}
+          <a class="ib quiet" href={contentUrl(book, articlePath)} target="_blank" rel="noopener" title="Open the plain Kiwix page" aria-label="Open the plain Kiwix page"><Icon name="ext" /></a>
+        </span>
       </div>
-      <div class="paper">
+      <div class="frame">
         {#if status !== 'ready'}<div class="loading"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>{/if}
         {#if src}
           <iframe bind:this={frame} {src} scrolling="no" title={title || 'Article'} {onload} style:visibility={status === 'ready' ? 'visible' : 'hidden'}></iframe>

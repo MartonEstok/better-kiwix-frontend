@@ -31,53 +31,44 @@
     return () => ctl.abort();
   });
   // Some Kiwix versions report a wrong total; fall back to what we can see.
-  const total = $derived(data ? Math.max(data.total, (page - 1) * SIZE + data.hits.length) : 0);
   const hasNext = $derived(data ? data.total > page * SIZE || (data.total < data.hits.length + (page - 1) * SIZE && data.hits.length === SIZE) : false);
   const hits = $derived(data ? data.hits.filter((h) => !titles.some((s) => s.book === h.book && s.path === h.path)) : []);
 </script>
 
-<h1 class="hero" style="font-size:28px">Results for “{q}”</h1>
-{#if library.books.length > 1}
-  <div class="chips" role="group" aria-label="Search in">
-    <a href={searchHref(q)} onclick={link} class:on={!book}>All books</a>
-    {#each library.books as b}<a href={searchHref(q, 1, b.name)} onclick={link} class:on={book === b.name}>{b.title}</a>{/each}
-  </div>
-{/if}
-{#if page === 1 && isSingleWord(q)}<Define word={q} compact />{/if}
-{#if loading}
-  <p class="sub">Searching…</p>
-  {#each [1, 2, 3, 4] as i}<div class="skeleton"></div>{/each}
-{:else if err}
-  <div class="state err" role="alert"><strong>The search failed.</strong><p class="meta">{err}</p><button class="btn" onclick={() => retry++}>Try again</button></div>
-{:else if data}
-  <p class="sub">{hasNext && data.total < data.hits.length ? 'More than ' : ''}{total.toLocaleString('en')} full-text {total === 1 ? 'match' : 'matches'}</p>
-  {#if titles.length && page === 1}
-    <h2 class="sec" style="margin-top:8px">Articles</h2>
-    <div class="results">
-      {#each titles as s}
-        <a class="res" href={readHref(s.book, s.path)} onclick={link}><h3><Parts parts={s.parts} /></h3><p style="font-size:12px">{bookTitle(s.book)}</p></a>
-      {/each}
-    </div>
-    <h2 class="sec">In the text</h2>
+<div class="results">
+  <h1>{q}</h1>
+  {#if library.books.length > 1}
+    <nav class="chips" aria-label="Search in">
+      <a href={searchHref(q)} onclick={link} aria-current={!book}>All books</a>
+      {#each library.books as b}<a href={searchHref(q, 1, b.name)} onclick={link} aria-current={book === b.name}>{b.title}</a>{/each}
+    </nav>
   {/if}
-  <div class="results">
+  {#if page === 1 && isSingleWord(q)}<div class="defbox"><Define word={q} /></div>{/if}
+  {#if loading}
+    {#each [1, 2, 3, 4] as i}<div class="skeleton"></div>{/each}
+  {:else if err}
+    <div class="state" role="alert"><strong>The search failed.</strong><p class="meta">{err}</p><button class="btn" onclick={() => retry++}>Try again</button></div>
+  {:else if data}
+    {#if page === 1}
+      {#each titles as s}
+        <a class="hit" href={readHref(s.book, s.path)} onclick={link}><h3><Parts parts={s.parts} /></h3><i>{bookTitle(s.book)}</i></a>
+      {/each}
+    {/if}
     {#each hits as h}
-      <a class="res" href={readHref(h.book, h.path)} onclick={link}>
+      <a class="hit" href={readHref(h.book, h.path)} onclick={link}>
         <h3>{h.title}</h3>
         <p><Parts parts={h.snippet} /></p>
-        <p style="font-size:12px;margin-top:4px">{h.bookTitle || bookTitle(h.book)}</p>
+        <i>{h.bookTitle || bookTitle(h.book)}</i>
       </a>
     {:else}
-      {#if titles.length && page === 1}
-        <div class="empty">Nothing else in the article text.</div>
-      {:else}<div class="empty">No matches. Check the spelling, or try fewer words{#if library.books.length > 1}, or search all books in Settings{/if}.</div>{/if}
+      {#if !titles.length || page > 1}<div class="empty">No matches. Check the spelling, or try fewer words.</div>{/if}
     {/each}
-  </div>
-  {#if page > 1 || hasNext}
-    <div class="pager">
-      <a class="btn" href={searchHref(q, page - 1, book)} onclick={link} aria-disabled={page <= 1} style:visibility={page <= 1 ? 'hidden' : 'visible'}>← Previous</a>
-      <span class="meta">Page {page}</span>
-      <a class="btn" href={searchHref(q, page + 1, book)} onclick={link} style:visibility={hasNext ? 'visible' : 'hidden'}>Next →</a>
-    </div>
+    {#if page > 1 || hasNext}
+      <div class="pager">
+        {#if page > 1}<a href={searchHref(q, page - 1, book)} onclick={link}>Previous</a>{:else}<span></span>{/if}
+        <span class="meta">Page {page}</span>
+        {#if hasNext}<a href={searchHref(q, page + 1, book)} onclick={link}>Next</a>{:else}<span></span>{/if}
+      </div>
+    {/if}
   {/if}
-{/if}
+</div>

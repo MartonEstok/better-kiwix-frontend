@@ -3,6 +3,7 @@
   import { go, readHref, searchHref, router } from '../lib/router.svelte';
   import { scopeBooks, library } from '../lib/store.svelte';
   import Parts from './Parts.svelte';
+  import Icon from './Icon.svelte';
 
   let value = $state(router.route.name === 'search' ? router.route.q : '');
   let items = $state<Suggestion[]>([]);
@@ -81,17 +82,16 @@
 
 <svelte:window onkeydown={global} onclick={(e) => { if (!(e.target as HTMLElement).closest('.searchwrap')) close(); }} />
 
-<div class="searchwrap">
-  <div class="search" role="search">
-    <span aria-hidden="true">🔍</span>
+<div class="find searchwrap">
+  <label class="field">
+    <Icon name="search" /><span class="sr">Search</span>
     <input
       bind:this={input}
       bind:value
       oninput={onInput}
       onkeydown={onKey}
       onfocus={() => items.length && (open = true)}
-      placeholder="Search the library…"
-      aria-label="Search"
+      placeholder="Search"
       role="combobox"
       aria-expanded={open}
       aria-controls="suggest-list"
@@ -100,19 +100,16 @@
       spellcheck="false"
       enterkeyhint="search"
     />
-    <span class="kbd" aria-hidden="true">/</span>
-  </div>
+  </label>
   {#if open && value.trim()}
     <div class="drop" id="suggest-list" role="listbox">
       {#each items as s, i}
-        <a class="sug" class:sel={i === sel} role="option" aria-selected={i === sel} href={readHref(s.book, s.path)} onclick={(e) => { e.preventDefault(); openItem(s); }}>
-          <span>
-            <b style="color:inherit;font-weight:600"><Parts parts={s.parts} /></b>
-            <small>{bookName(s.book)}</small>
-          </span>
+        <a class:sel={i === sel} role="option" aria-selected={i === sel} href={readHref(s.book, s.path)} onclick={(e) => { e.preventDefault(); openItem(s); }}>
+          <Parts parts={s.parts} />
+          <small>{bookName(s.book)}</small>
         </a>
       {/each}
-      <div class="dropfoot">Press Enter to search the full text for “{value.trim()}”</div>
+      <div class="foot">Enter searches the full text of every book</div>
     </div>
   {/if}
 </div>

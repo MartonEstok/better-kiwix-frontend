@@ -1,4 +1,6 @@
 import { mount } from 'svelte';
+import '@fontsource-variable/literata/wght.css';
+import '@fontsource-variable/literata/wght-italic.css';
 import './app.css';
 import App from './App.svelte';
 
